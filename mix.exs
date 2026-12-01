@@ -1,4 +1,4 @@
-defmodule AdventOfCodeTemplate.MixProject do
+defmodule AdventOfCode2026.MixProject do
   use Mix.Project
 
   def project do

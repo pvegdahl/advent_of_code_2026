@@ -1,7 +1,7 @@
-defmodule AdventOfCodeTemplate.GridTest do
+defmodule AdventOfCode2026.GridTest do
   use ExUnit.Case, async: true
 
-  alias AdventOfCodeTemplate.Grid
+  alias AdventOfCode2026.Grid
 
   describe "parse_string_grid" do
     test "empty grid" do

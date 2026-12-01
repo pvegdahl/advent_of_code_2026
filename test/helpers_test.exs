@@ -1,7 +1,7 @@
-defmodule AdventOfCodeTemplate.HelpersTest do
+defmodule AdventOfCode2026.HelpersTest do
   use ExUnit.Case, async: true
 
-  alias AdventOfCodeTemplate.Helpers
+  alias AdventOfCode2026.Helpers
 
   test "A reversed map of lists with one key and one value" do
     assert Helpers.reverse_map_of_lists(%{1 => [2]}) == %{2 => [1]}

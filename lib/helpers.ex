@@ -1,4 +1,4 @@
-defmodule AdventOfCodeTemplate.Helpers do
+defmodule AdventOfCode2026.Helpers do
   def file_to_lines!(filename) do
     File.stream!(filename, [:utf8])
     |> Enum.map(&String.trim/1)

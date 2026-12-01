@@ -1,5 +1,5 @@
-# AdventOfCodeTemplate
+# AdventOfCode2026
 
-This is a template repository to make it easy to spin up a new Advent of Code repo each year.
+Coding for the joy of coding. No AI.
 
-Just clone this to a new repo, and find replace AdventOfCodeTemplate with whatever name you want.
+https://adventofcode.com/2026

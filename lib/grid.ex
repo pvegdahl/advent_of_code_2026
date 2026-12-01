@@ -1,4 +1,4 @@
-defmodule AdventOfCodeTemplate.Grid do
+defmodule AdventOfCode2026.Grid do
   def parse_string_grid(lines, exclude \\ ["."]) do
     lines
     |> Enum.with_index()
