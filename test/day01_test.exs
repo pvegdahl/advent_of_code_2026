@@ -36,8 +36,7 @@ defmodule AdventOfCode2026.Day01Test do
     |> Enum.map(&String.trim/1)
   end
 
-  @tag :skip
   test "Day01 part B example" do
-    assert Day01.part_b(example_input()) == 42
+    assert Day01.part_b(example_input()) == 193_050
   end
 end
