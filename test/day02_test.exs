@@ -10,17 +10,10 @@ defmodule AdventOfCode2026.Day02Test do
     assert Day02.part_a(["vvvvvv"]) == 35
   end
 
-  defp example_input() do
-    """
-    TODO
-    """
-    |> String.trim()
-    |> String.split("\n")
-    |> Enum.map(&String.trim/1)
-  end
-
-  @tag :skip
   test "Day02 part B example" do
-    assert Day02.part_b(example_input()) == 42
+    assert Day02.part_b(["rybryb"]) == 32
+    assert Day02.part_b(["vrvbvg"]) == 33
+    assert Day02.part_b(["groovyyoyo"]) == 55
+    assert Day02.part_b(["roygbvroygbvroygbv"]) == 103
   end
 end
