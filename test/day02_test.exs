@@ -4,10 +4,10 @@ defmodule AdventOfCode2026.Day02Test do
   alias AdventOfCode2026.Day02
 
   test "Day02 part A example" do
-    assert Day02.part_a("obbvb") == 16
-    assert Day02.part_a("roygbv") == 11
-    assert Day02.part_a("vbgyor") == 30
-    assert Day02.part_a("vvvvvv") == 35
+    assert Day02.part_a(["obbvb"]) == 16
+    assert Day02.part_a(["roygbv"]) == 11
+    assert Day02.part_a(["vbgyor"]) == 30
+    assert Day02.part_a(["vvvvvv"]) == 35
   end
 
   defp example_input() do
