@@ -137,8 +137,109 @@ defmodule AdventOfCode2026.Day03Test do
     |> Enum.map(&String.trim/1)
   end
 
-  @tag :skip
-  test "Day03 part B example" do
-    assert Day03.part_b(example_input()) == 42
+  describe "Day03 part B" do
+    test "example 1" do
+      assert """
+             #...#
+             .....
+             .....
+             .....
+             #...#
+             """
+             |> parse_lines()
+             |> Day03.part_b() == 1
+    end
+
+    test "example 2" do
+      assert """
+             .#...
+             ....#
+             .....
+             #....
+             ...#.
+             """
+             |> parse_lines()
+             |> Day03.part_b() == 1
+    end
+
+    test "example 3" do
+      assert """
+             ..#..
+             .....
+             #...#
+             .....
+             ..#..
+             """
+             |> parse_lines()
+             |> Day03.part_b() == 1
+    end
+
+    test "example 4" do
+      assert """
+             ....#..
+             .......
+             #......
+             .......
+             ......#
+             .......
+             ..#....
+             """
+             |> parse_lines()
+             |> Day03.part_b() == 1
+    end
+
+    test "example 5" do
+      assert """
+             #..#..#
+             .......
+             .......
+             #..#..#
+             .......
+             .......
+             #..#..#
+             """
+             |> parse_lines()
+             |> Day03.part_b() == 6
+    end
+
+    test "example 6" do
+      assert """
+             ..#....
+             ....#..
+             .#....#
+             ...#...
+             #....#.
+             ..#....
+             ....#..
+             """
+             |> parse_lines()
+             |> Day03.part_b() == 6
+    end
+
+    test "example 7" do
+      assert """
+             #.###
+             .##.#
+             ##.##
+             .#.#.
+             .##.#
+             """
+             |> parse_lines()
+             |> Day03.part_b() == 5
+    end
+
+    test "example 8" do
+      assert """
+             #######
+             #######
+             #######
+             #######
+             #######
+             #######
+             #######
+             """
+             |> parse_lines()
+             |> Day03.part_b() == 196
+    end
   end
 end
