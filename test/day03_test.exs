@@ -128,15 +128,6 @@ defmodule AdventOfCode2026.Day03Test do
 
   defp parse_lines(text), do: text |> String.split("\n") |> Enum.map(&String.trim/1) |> Enum.reject(&(&1 == ""))
 
-  defp example_input() do
-    """
-    TODO
-    """
-    |> String.trim()
-    |> String.split("\n")
-    |> Enum.map(&String.trim/1)
-  end
-
   describe "Day03 part B" do
     test "example 1" do
       assert """
