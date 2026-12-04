@@ -2,6 +2,7 @@ defmodule AdventOfCode2026.Day04Test do
   use ExUnit.Case, async: true
 
   alias AdventOfCode2026.Day04
+  alias AdventOfCode2026.Queue
 
   test "Day04 part A example" do
     assert Day04.part_a(example_input_a()) == 16
@@ -42,7 +43,8 @@ defmodule AdventOfCode2026.Day04Test do
       @expected expected
 
       test "Does \"#{@pattern}\" match \"#{@barcode}\"" do
-        assert Day04.pattern_matches?(@barcode, @pattern) == @expected
+        pattern_queue = Queue.new() |> Queue.push_many(@pattern)
+        assert Day04.pattern_matches?(@barcode, pattern_queue) == @expected
       end
     end
   end
