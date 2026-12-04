@@ -31,8 +31,10 @@ defmodule AdventOfCode2026.Day04 do
 
   def pattern_matches?(_barcode, _pattern), do: false
 
-  def part_b(_lines) do
-    -1
+  def part_b(lines) do
+    lines
+    |> Enum.join()
+    |> barcode_cost()
   end
 
   def a() do

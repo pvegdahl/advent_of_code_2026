@@ -4,7 +4,7 @@ defmodule AdventOfCode2026.Day04Test do
   alias AdventOfCode2026.Day04
 
   test "Day04 part A example" do
-    assert Day04.part_a(example_input()) == 16
+    assert Day04.part_a(example_input_a()) == 16
   end
 
   describe "barcode_cost/1" do
@@ -47,7 +47,7 @@ defmodule AdventOfCode2026.Day04Test do
     end
   end
 
-  defp example_input() do
+  defp example_input_a() do
     """
     rgbrgbrgbr
     ?rv
@@ -61,8 +61,29 @@ defmodule AdventOfCode2026.Day04Test do
     |> Enum.map(&String.trim/1)
   end
 
-  @tag :skip
   test "Day04 part B example" do
-    assert Day04.part_b(example_input()) == 42
+    assert Day04.part_b(example_input_b()) == 16
+  end
+
+  defp example_input_b() do
+    """
+    rro??
+    ?g
+    ?g???
+    ??r?????
+    ??g?
+    ??
+    yy?v?o
+    ???v
+    b?g??
+    ?y??v?or
+    ????r?o
+    ??
+    ?????
+    ?r??v?r
+    """
+    |> String.trim()
+    |> String.split("\n")
+    |> Enum.map(&String.trim/1)
   end
 end
