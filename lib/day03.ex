@@ -47,7 +47,7 @@ defmodule AdventOfCode2026.Day03 do
       |> Map.get("#")
 
     calculate_slopes(x_size, y_size)
-    |> Enum.map(&count_at_slope(grid, x_size, y_size, &1))
+    |> Helpers.async_chunks(fn chunk -> Enum.map(chunk, &count_at_slope(grid, x_size, y_size, &1)) end)
     |> Enum.sum()
   end
 

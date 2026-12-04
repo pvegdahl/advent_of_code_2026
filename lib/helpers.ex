@@ -20,4 +20,13 @@ defmodule AdventOfCode2026.Helpers do
   def merge_maps_with_sum(maps) do
     Enum.reduce(maps, fn map1, map2 -> Map.merge(map1, map2, fn _k, v1, v2 -> v1 + v2 end) end)
   end
+
+  def async_chunks(inputs, func, options \\ []) do
+    chunk_size = Integer.ceil_div(Enum.count(inputs), System.schedulers_online())
+
+    inputs
+    |> Enum.chunk_every(chunk_size)
+    |> Task.async_stream(func, options)
+    |> Enum.flat_map(fn {:ok, result} -> result end)
+  end
 end
