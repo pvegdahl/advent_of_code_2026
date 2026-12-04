@@ -25,6 +25,28 @@ defmodule AdventOfCode2026.Day04Test do
     end
   end
 
+  describe "pattern_matches?/1" do
+    for {barcode, pattern, expected} <- [
+          {["r"], ["r"], true},
+          {["r"], ["b"], false},
+          {["r", "g", "b", "r", "g", "b", "r", "g", "b", "r"], ["r", "g", "b"], true},
+          {["r", "g", "b", "r", "g", "b", "r", "g", "b", "r"], ["?", "?", "?"], true},
+          {["a", "b", "c", "d"], ["?"], false},
+          {["a", "b", "c", "d"], ["?", "?", "?", "?"], true},
+          {["?", "?", "?", "d"], ["d"], true},
+          {["?", "?", "?", "d"], ["?"], true},
+          {["?", "?", "?", "d"], ["a"], false}
+        ] do
+      @barcode barcode
+      @pattern pattern
+      @expected expected
+
+      test "Does \"#{@pattern}\" match \"#{@barcode}\"" do
+        assert Day04.pattern_matches?(@barcode, @pattern) == @expected
+      end
+    end
+  end
+
   defp example_input() do
     """
     rgbrgbrgbr

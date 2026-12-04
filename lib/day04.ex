@@ -1,13 +1,35 @@
 defmodule AdventOfCode2026.Day04 do
   alias AdventOfCode2026.Helpers
 
-  def part_a(_lines) do
-    -1
+  def part_a(lines) do
+    lines
+    |> Enum.map(&barcode_cost/1)
+    |> Enum.sum()
   end
 
   def barcode_cost(barcode) do
-    3
+    barcode_chars = String.graphemes(barcode)
+
+    1..Enum.count(barcode_chars)
+    |> Stream.filter(fn pattern_size -> pattern_matches?(barcode_chars, List.duplicate("?", pattern_size)) end)
+    |> Enum.at(0)
   end
+
+  def pattern_matches?([], _pattern), do: true
+
+  def pattern_matches?([barcode_head | barcode_tail], [barcode_head | pattern_tail] = _pattern) do
+    pattern_matches?(barcode_tail, pattern_tail ++ [barcode_head])
+  end
+
+  def pattern_matches?([barcode_head | barcode_tail], ["?" | pattern_tail] = _pattern) do
+    pattern_matches?(barcode_tail, pattern_tail ++ [barcode_head])
+  end
+
+  def pattern_matches?(["?" | barcode_tail], [pattern_head | pattern_tail] = _pattern) do
+    pattern_matches?(barcode_tail, pattern_tail ++ [pattern_head])
+  end
+
+  def pattern_matches?(_barcode, _pattern), do: false
 
   def part_b(_lines) do
     -1
