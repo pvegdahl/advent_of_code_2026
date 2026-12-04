@@ -5,6 +5,10 @@ defmodule AdventOfCode2026.Day04 do
     -1
   end
 
+  def barcode_cost(barcode) do
+    3
+  end
+
   def part_b(_lines) do
     -1
   end
