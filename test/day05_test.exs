@@ -50,6 +50,27 @@ defmodule AdventOfCode2026.Day05Test do
     end
   end
 
+  describe "one_iteration/2" do
+    @operations [{:put, 9}, {:*, 9}, {:/, 2}, {:->, 1, 9}, :oct, :bksp]
+
+    test "0" do
+      assert Day05.one_iteration(MapSet.new([0]), @operations) == MapSet.new([0, 9])
+    end
+
+    test "1" do
+      assert Day05.one_iteration(MapSet.new([1]), @operations) == MapSet.new([19, 9, 0, 1])
+    end
+
+    test "123" do
+      assert Day05.one_iteration(MapSet.new([123]), @operations) == MapSet.new([1239, 1107, 61, 923, 173, 12])
+    end
+
+    test "[0, 1, 123]" do
+      assert Day05.one_iteration(MapSet.new([0, 1, 123]), @operations) ==
+               MapSet.new([0, 9, 19, 1, 1239, 1107, 61, 923, 173, 12])
+    end
+  end
+
   defp example_input() do
     """
     [9] [*9] [/2] [1->9] [oct] [bksp]

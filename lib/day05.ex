@@ -1,8 +1,14 @@
 defmodule AdventOfCode2026.Day05 do
   alias AdventOfCode2026.Helpers
 
-  def part_a(_lines) do
-    -1
+  def part_a(lines) do
+    operations = parse_input(lines)
+
+    [0]
+    |> one_iteration(operations)
+    |> one_iteration(operations)
+    |> one_iteration(operations)
+    |> Enum.sum()
   end
 
   def parse_input([line | _] = _lines) do
@@ -37,6 +43,12 @@ defmodule AdventOfCode2026.Day05 do
 
   def apply_one(current, :oct), do: current |> Integer.to_string(8) |> String.to_integer()
   def apply_one(current, :bksp), do: Integer.floor_div(current, 10)
+
+  def one_iteration(current_set, operations) do
+    current_set
+    |> Enum.flat_map(fn number -> Enum.map(operations, &apply_one(number, &1)) end)
+    |> MapSet.new()
+  end
 
   def part_b(_lines) do
     -1
