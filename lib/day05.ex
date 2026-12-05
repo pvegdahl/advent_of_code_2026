@@ -5,6 +5,39 @@ defmodule AdventOfCode2026.Day05 do
     -1
   end
 
+  def parse_input([line | _] = _lines) do
+    String.split(line, " ")
+    |> Enum.map(&String.trim_leading(&1, "["))
+    |> Enum.map(&String.trim_trailing(&1, "]"))
+    |> Enum.map(&parse_one/1)
+  end
+
+  defp parse_one("oct"), do: :oct
+  defp parse_one("bksp"), do: :bksp
+
+  defp parse_one(instruction) do
+    case String.graphemes(instruction) do
+      ["*", number] -> {:*, String.to_integer(number)}
+      ["/", number] -> {:/, String.to_integer(number)}
+      [number0, "-", ">", number1] -> {:->, String.to_integer(number0), String.to_integer(number1)}
+      [number] -> {:put, String.to_integer(number)}
+    end
+  end
+
+  def apply_one(current, {:put, number}), do: current * 10 + number
+  def apply_one(current, {:*, number}), do: current * number
+  def apply_one(current, {:/, number}), do: Integer.floor_div(current, number)
+
+  def apply_one(current, {:->, number0, number1}) do
+    current
+    |> Integer.digits()
+    |> Enum.map(fn digit -> if digit == number0, do: number1, else: digit end)
+    |> Integer.undigits()
+  end
+
+  def apply_one(current, :oct), do: current |> Integer.to_string(8) |> String.to_integer()
+  def apply_one(current, :bksp), do: Integer.floor_div(current, 10)
+
   def part_b(_lines) do
     -1
   end
