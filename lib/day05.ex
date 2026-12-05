@@ -50,8 +50,23 @@ defmodule AdventOfCode2026.Day05 do
     |> MapSet.new()
   end
 
-  def part_b(_lines) do
-    -1
+  def part_b(lines) do
+    operations = parse_input(lines)
+
+    initial = MapSet.new([0])
+    iterate_with_limit(initial, initial, operations) |> Enum.sum()
+  end
+
+  def iterate_with_limit(current_set, newest, operations) do
+    next = one_iteration(newest, operations) |> MapSet.reject(&(&1 >= 10_000))
+    new_entries = MapSet.difference(next, current_set)
+
+    if Enum.empty?(new_entries) do
+      current_set
+    else
+      new_current = MapSet.union(current_set, new_entries)
+      iterate_with_limit(new_current, new_entries, operations)
+    end
   end
 
   def a() do
