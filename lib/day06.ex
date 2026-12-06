@@ -2,7 +2,13 @@ defmodule AdventOfCode2026.Day06 do
   alias AdventOfCode2026.Helpers
 
   def part_a(lines) do
-    build_relationships(lines)
+    lines
+    |> build_relationships()
+    |> Stream.iterate(&prune_corners_and_edges/1)
+    |> Stream.drop_while(&(map_size(&1) > 1))
+    |> Enum.at(0)
+    |> Enum.at(0)
+    |> elem(0)
   end
 
   def build_relationships(lines) do
@@ -28,6 +34,20 @@ defmodule AdventOfCode2026.Day06 do
     relationships
     |> Enum.group_by(fn {_key, values} -> MapSet.size(values) end, fn {key, _values} -> key end)
     |> Map.new(fn {key, values} -> {key, MapSet.new(values)} end)
+  end
+
+  # This approach assumes that the input is a square. If the input is a rectangle, then I'll get an error and have to
+  # add a bit more logic.
+  defp prune_corners_and_edges(relationships) do
+    neighbors = group_by_neighbors(relationships)
+    corners = Map.get(neighbors, 2, [])
+    edges = Map.get(neighbors, 3, [])
+    nodes_to_drop = Enum.concat(corners, edges)
+    nodes_to_drop_set = MapSet.new(nodes_to_drop)
+
+    relationships
+    |> Map.drop(nodes_to_drop)
+    |> Map.new(fn {key, values} -> {key, MapSet.difference(values, nodes_to_drop_set)} end)
   end
 
   def part_b(_lines) do
