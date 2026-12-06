@@ -50,7 +50,7 @@ defmodule AdventOfCode2026.Day06 do
     |> Map.new(fn {key, values} -> {key, MapSet.difference(values, nodes_to_drop_set)} end)
   end
 
-  def part_b(_lines) do
+  def part_b(_lines, _anchors, _target) do
     -1
   end
 
@@ -61,6 +61,6 @@ defmodule AdventOfCode2026.Day06 do
 
   def b() do
     Helpers.file_to_lines!("inputs/day06.txt")
-    |> part_b()
+    |> part_b(%{1 => {47, 30}, 2 => {29, 59}, 3 => {56, 35}}, 2026)
   end
 end
