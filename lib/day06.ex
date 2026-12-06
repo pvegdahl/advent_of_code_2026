@@ -50,10 +50,21 @@ defmodule AdventOfCode2026.Day06 do
     |> Map.new(fn {key, values} -> {key, MapSet.difference(values, nodes_to_drop_set)} end)
   end
 
-  def part_b(lines, _anchors, _target) do
-    lines
-    |> build_relationships()
-    |> build_grid()
+  def part_b(lines, anchors, target) do
+    id_to_point =
+      lines
+      |> build_relationships()
+      |> build_grid()
+      |> Map.new(fn {point, id} -> {id, point} end)
+
+    ids_i_care_about = [target | Map.keys(anchors)]
+
+    Map.take(id_to_point, ids_i_care_about)
+    |> grid_permutations()
+    |> Stream.map(&align(&1, anchors))
+    |> Stream.filter(&grid_matches_anchors?(&1, anchors))
+    |> Enum.at(0)
+    |> Map.get(target)
   end
 
   def build_grid(relationships) do
@@ -114,6 +125,36 @@ defmodule AdventOfCode2026.Day06 do
   defp intersect([a]), do: a
   defp intersect([a, b]), do: MapSet.intersection(a, b)
 
+  defp grid_permutations(grid) do
+    grid
+    |> Stream.iterate(&rotate_grid/1)
+    |> Enum.take(4)
+    |> Enum.flat_map(&[&1, flip_grid(&1)])
+  end
+
+  defp flip_grid(grid), do: Map.new(grid, fn {id, point} -> {id, flip(point)} end)
+  defp flip({x, y}), do: {-x, y}
+
+  defp rotate_grid(grid), do: Map.new(grid, fn {id, point} -> {id, rotate(point)} end)
+  defp rotate({x, y}), do: {-y, x}
+
+  defp align(grid, anchors) do
+    {id, {x1, y1}} = Enum.at(anchors, 0)
+    {x0, y0} = Map.get(grid, id)
+
+    dx = x1 - x0
+    dy = y1 - y0
+
+    shift_grid(grid, {dx, dy})
+  end
+
+  defp shift_grid(grid, dxdy), do: Map.new(grid, fn {id, point} -> {id, shift(point, dxdy)} end)
+  defp shift({x, y}, {dx, dy}), do: {x + dx, y + dy}
+
+  defp grid_matches_anchors?(grid, anchors) do
+    Enum.all?(anchors, fn {key, value} -> Map.get(grid, key) == value end)
+  end
+
   def a() do
     Helpers.file_to_lines!("inputs/day06.txt")
     |> part_a()
@@ -122,5 +163,6 @@ defmodule AdventOfCode2026.Day06 do
   def b() do
     Helpers.file_to_lines!("inputs/day06.txt")
     |> part_b(%{1 => {47, 30}, 2 => {29, 59}, 3 => {56, 35}}, 2026)
+    |> then(fn {x, y} -> "#{x},#{y}" end)
   end
 end
