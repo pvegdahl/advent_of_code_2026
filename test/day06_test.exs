@@ -49,4 +49,18 @@ defmodule AdventOfCode2026.Day06Test do
   test "Day06 part B example" do
     assert Day06.part_b(example_input(), %{1 => {11, 20}, 2 => {10, 22}, 3 => {12, 20}}, 7) == {12, 22}
   end
+
+  test "build_grid/1" do
+    assert example_input() |> Day06.build_relationships() |> Day06.build_grid() == %{
+             {0, 0} => 2,
+             {1, 0} => 5,
+             {2, 0} => 7,
+             {0, 1} => 9,
+             {1, 1} => 6,
+             {2, 1} => 8,
+             {0, 2} => 4,
+             {1, 2} => 1,
+             {2, 2} => 3
+           }
+  end
 end

@@ -50,9 +50,69 @@ defmodule AdventOfCode2026.Day06 do
     |> Map.new(fn {key, values} -> {key, MapSet.difference(values, nodes_to_drop_set)} end)
   end
 
-  def part_b(_lines, _anchors, _target) do
-    -1
+  def part_b(lines, _anchors, _target) do
+    lines
+    |> build_relationships()
+    |> build_grid()
   end
+
+  def build_grid(relationships) do
+    grid_size = relationships |> map_size() |> :math.sqrt() |> trunc()
+    neighbors = group_by_neighbors(relationships)
+    corners = Map.get(neighbors, 2)
+    edges = Map.get(neighbors, 3)
+    corners_and_edges = MapSet.union(corners, edges)
+
+    # It doesn't really matter which corner you start on, but this gives me reproducibility for tests.
+    first_corner = corners |> Enum.sort() |> List.first()
+
+    # Again, sorting for testing. After the first 3 points are in, the rest becomes deterministic.
+    [next0, next1] = Map.get(relationships, first_corner) |> Enum.sort()
+    grid = %{{0, 0} => first_corner, {1, 0} => next0, {0, 1} => next1}
+
+    not_seen =
+      Map.keys(relationships)
+      |> MapSet.new()
+      |> MapSet.difference(MapSet.new([first_corner, next0, next1]))
+
+    Stream.iterate({grid, not_seen, 2}, fn {grid0, not_seen0, next_diagonal} ->
+      build_grid(relationships, grid0, not_seen0, corners_and_edges, grid_size, next_diagonal)
+      |> then(fn {grid1, not_seen1} -> {grid1, not_seen1, next_diagonal + 1} end)
+    end)
+    |> Stream.drop_while(fn {_grid, not_seen1, _diagonal} -> !Enum.empty?(not_seen1) end)
+    |> Enum.at(0)
+    |> elem(0)
+  end
+
+  defp build_grid(relationships, grid, not_seen, corners_and_edges, grid_size, next_diagonal_value) do
+    0..next_diagonal_value
+    |> Enum.map(&{next_diagonal_value - &1, &1})
+    |> Enum.filter(fn {x, y} -> x < grid_size and y < grid_size end)
+    |> Enum.map(&{find_id_for_point(grid, not_seen, &1, relationships, corners_and_edges), &1})
+    |> Enum.filter(fn {id, _point} -> !is_nil(id) end)
+    |> Enum.reduce({grid, not_seen}, fn {id, point}, {grid0, not_seen0} ->
+      {Map.put(grid0, point, id), MapSet.delete(not_seen0, id)}
+    end)
+  end
+
+  defp find_id_for_point(grid, not_seen, {x, y} = _point, relationships, corners_and_edges) do
+    candidates =
+      grid
+      |> Map.take([{x - 1, y}, {x, y - 1}])
+      |> Enum.map(&Map.get(relationships, elem(&1, 1), MapSet.new()))
+      |> intersect()
+      |> MapSet.intersection(not_seen)
+      |> Enum.to_list()
+
+    case candidates do
+      [] -> nil
+      [candidate] -> candidate
+      [_, _] -> candidates |> Enum.filter(&MapSet.member?(corners_and_edges, &1)) |> Enum.at(0)
+    end
+  end
+
+  defp intersect([a]), do: a
+  defp intersect([a, b]), do: MapSet.intersection(a, b)
 
   def a() do
     Helpers.file_to_lines!("inputs/day06.txt")
