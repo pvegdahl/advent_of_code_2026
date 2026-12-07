@@ -7,6 +7,18 @@ defmodule AdventOfCode2026.Day07Test do
     assert Day07.part_a(example_input()) == {10185, 13797}
   end
 
+  test "parse_input/1" do
+    assert Day07.parse_input([
+             "A is at 10606,13707",
+             "B is +17,-161 from A",
+             "C is between A and B"
+           ]) == %{
+             "A" => {:at, {10606, 13707}},
+             "B" => {:from, "A", {17, -161}},
+             "C" => {:between, "A", "B"}
+           }
+  end
+
   defp example_input() do
     """
     A is at 10606,13707
