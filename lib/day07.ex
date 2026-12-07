@@ -1,5 +1,6 @@
 defmodule AdventOfCode2026.Day07 do
   alias AdventOfCode2026.Helpers
+  alias AdventOfCode2026.Cache
 
   def part_a(lines) do
     lines
@@ -7,14 +8,17 @@ defmodule AdventOfCode2026.Day07 do
     |> find("SHOVEL")
   end
 
-  def part_b(_lines) do
-    -1
+  def part_b(lines) do
+    lines
+    |> parse_input()
+    |> find("X")
   end
 
   def parse_input(lines) do
     lines
     |> Enum.map(&String.split/1)
-    |> Map.new(&decode_line/1)
+    |> Enum.map(&decode_line/1)
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
   end
 
   defp decode_line([target, "is", "at", coordinates_string]) do
@@ -34,16 +38,36 @@ defmodule AdventOfCode2026.Day07 do
   end
 
   defp find(map, target) do
-    instruction = Map.get(map, target)
-    search(map, instruction)
+    {:ok, cache} = Cache.init()
+    find(map, target, MapSet.new(), cache)
   end
 
-  defp search(_map, {:at, coordinates}), do: coordinates
-  defp search(map, {:from, source, offset}), do: find(map, source) |> add_coordinates(offset)
+  defp find(map, target, seen, cache) do
+    cond do
+      Cache.has_key?(cache, target) ->
+        Cache.get(cache, target)
 
-  defp search(map, {:between, source0, source1}) do
-    coordinates0 = find(map, source0)
-    coordinates1 = find(map, source1)
+      MapSet.member?(seen, target) ->
+        nil
+
+      true ->
+        updated_seen = MapSet.put(seen, target)
+        instructions = Map.get(map, target)
+
+        result =
+          Stream.map(instructions, &search(map, &1, updated_seen, cache)) |> Stream.reject(&is_nil/1) |> Enum.at(0)
+
+        Cache.put(cache, target, result)
+        result
+    end
+  end
+
+  defp search(_map, {:at, coordinates}, _seen, _cache), do: coordinates
+  defp search(map, {:from, source, offset}, seen, cache), do: find(map, source, seen, cache) |> add_coordinates(offset)
+
+  defp search(map, {:between, source0, source1}, seen, cache) do
+    coordinates0 = find(map, source0, seen, cache)
+    coordinates1 = find(map, source1, seen, cache)
     {x, y} = add_coordinates(coordinates0, coordinates1)
     {div(x, 2), div(y, 2)}
   end
@@ -59,5 +83,6 @@ defmodule AdventOfCode2026.Day07 do
   def b() do
     Helpers.file_to_lines!("inputs/day07.txt")
     |> part_b()
+    |> then(fn {x, y} -> "#{x},#{y}" end)
   end
 end

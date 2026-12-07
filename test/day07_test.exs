@@ -11,11 +11,12 @@ defmodule AdventOfCode2026.Day07Test do
     assert Day07.parse_input([
              "A is at 10606,13707",
              "B is +17,-161 from A",
-             "C is between A and B"
+             "C is between A and B",
+             "C is between X and B"
            ]) == %{
-             "A" => {:at, {10606, 13707}},
-             "B" => {:from, "A", {17, -161}},
-             "C" => {:between, "A", "B"}
+             "A" => [{:at, {10606, 13707}}],
+             "B" => [{:from, "A", {17, -161}}],
+             "C" => [{:between, "A", "B"}, {:between, "X", "B"}]
            }
   end
 
