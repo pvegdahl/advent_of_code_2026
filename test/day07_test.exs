@@ -14,9 +14,10 @@ defmodule AdventOfCode2026.Day07Test do
              "C is between A and B",
              "C is between X and B"
            ]) == %{
-             "A" => [{:at, {10606, 13707}}],
-             "B" => [{:from, "A", {17, -161}}],
-             "C" => [{:between, "A", "B"}, {:between, "X", "B"}]
+             "A" => [{:at, {10606, 13707}}, {:line, "C", "B"}],
+             "B" => [{:from, "A", {17, -161}}, {:line, "C", "A"}, {:line, "C", "X"}],
+             "C" => [{:between, "A", "B"}, {:between, "X", "B"}],
+             "X" => [{:line, "C", "B"}]
            }
   end
 
