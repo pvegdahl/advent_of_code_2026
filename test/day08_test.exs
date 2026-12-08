@@ -7,6 +7,10 @@ defmodule AdventOfCode2026.Day08Test do
     assert Day08.part_a(example_input()) == "dceacbed"
   end
 
+  test "parse_input" do
+    assert Day08.parse_input(example_input()) == %{seed: "abcde", start: 60, length: 8}
+  end
+
   defp example_input() do
     """
     Seed: abcde

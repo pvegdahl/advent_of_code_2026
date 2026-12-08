@@ -5,6 +5,16 @@ defmodule AdventOfCode2026.Day08 do
     -1
   end
 
+  def parse_input(lines) do
+    [seed, start, length] =
+      lines
+      |> Enum.map(&String.split(&1, ": "))
+      |> Enum.map(&Enum.at(&1, 1))
+      |> Enum.map(&String.trim/1)
+
+    %{seed: seed, start: String.to_integer(start), length: String.to_integer(length)}
+  end
+
   def part_b(_lines) do
     -1
   end
