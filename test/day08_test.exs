@@ -11,6 +11,22 @@ defmodule AdventOfCode2026.Day08Test do
     assert Day08.parse_input(example_input()) == %{seed: "abcde", start: 60, length: 8}
   end
 
+  describe "one_iteration/2" do
+    for {string, i, expected} <- [
+          {"abcde", 0, "abcdea"},
+          {"abcdea", 1, "abcdeacb"},
+          {"abcdeacb", 2, "abcdeacbedc"}
+        ] do
+      @string string
+      @i i
+      @expected expected
+
+      test "\"#{@string}\", #{@i} -> \"#{@expected}\"" do
+        assert Day08.one_iteration(@string, @i) == @expected
+      end
+    end
+  end
+
   defp example_input() do
     """
     Seed: abcde
@@ -22,8 +38,7 @@ defmodule AdventOfCode2026.Day08Test do
     |> Enum.map(&String.trim/1)
   end
 
-  @tag :skip
   test "Day08 part B example" do
-    assert Day08.part_b(example_input()) == 42
+    assert Day08.part_b(example_input()) == "edebcaac"
   end
 end
