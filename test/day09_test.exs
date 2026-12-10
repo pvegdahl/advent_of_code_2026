@@ -26,6 +26,14 @@ defmodule AdventOfCode2026.Day09Test do
     assert small_example_grid() |> Day09.parse_grid() |> Day09.score_grid() == 50104
   end
 
+  describe "infer_trace" do
+    defp example_grid(), do: example_input() |> Day09.parse_grid()
+
+    test "nw corner" do
+      assert Day09.infer_trace(example_grid(), {0, 0}) == "F"
+    end
+  end
+
   defp example_input() do
     """
     ...#..
