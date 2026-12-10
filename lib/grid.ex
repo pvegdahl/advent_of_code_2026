@@ -44,6 +44,7 @@ defmodule AdventOfCode2026.Grid do
     neighbors =
       head_candidate
       |> candidate_neighbors()
+      |> MapSet.new()
       |> MapSet.intersection(remaining_points)
 
     new_remaining_points = MapSet.difference(remaining_points, neighbors)
@@ -54,6 +55,6 @@ defmodule AdventOfCode2026.Grid do
   end
 
   def candidate_neighbors({x, y}) do
-    MapSet.new([{x - 1, y}, {x + 1, y}, {x, y - 1}, {x, y + 1}])
+    [{x - 1, y}, {x + 1, y}, {x, y - 1}, {x, y + 1}]
   end
 end
