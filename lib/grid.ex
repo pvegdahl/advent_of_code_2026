@@ -57,4 +57,17 @@ defmodule AdventOfCode2026.Grid do
   def candidate_neighbors({x, y}) do
     [{x - 1, y}, {x + 1, y}, {x, y - 1}, {x, y + 1}]
   end
+
+  def print_grid(grid, lines) do
+    {x, y} = grid_dimensions(lines)
+
+    for i <- 0..(x - 1) do
+      line =
+        for j <- 0..(y - 1) do
+          Map.get(grid, {i, j}, ".")
+        end
+
+      IO.puts(Enum.join(line))
+    end
+  end
 end
