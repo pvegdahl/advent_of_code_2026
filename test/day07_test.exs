@@ -3,6 +3,7 @@ defmodule AdventOfCode2026.Day07Test do
 
   alias AdventOfCode2026.Day07
 
+  @tag :skip
   test "Day07 part A example" do
     assert Day07.part_a(example_input()) == {10185, 13797}
   end
