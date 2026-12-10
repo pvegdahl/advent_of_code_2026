@@ -22,6 +22,10 @@ defmodule AdventOfCode2026.Day09Test do
              }
   end
 
+  test "score_grid/1" do
+    assert small_example_grid() |> Day09.parse_grid() |> Day09.score_grid() == 50104
+  end
+
   defp example_input() do
     """
     ...#..

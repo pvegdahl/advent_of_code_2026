@@ -12,6 +12,22 @@ defmodule AdventOfCode2026.Day09 do
     |> Map.new(fn {key, [value]} -> {key, value} end)
   end
 
+  def score_grid(grid) do
+    grid
+    |> Enum.map(fn {position, trace} -> position_factor(position) * trace_time(trace) end)
+    |> Enum.sum()
+  end
+
+  defp position_factor({x, y}), do: 1 + y + 1000 * x
+
+  def trace_time("|"), do: 2
+  def trace_time("-"), do: 3
+  def trace_time("F"), do: 5
+  def trace_time("7"), do: 7
+  def trace_time("L"), do: 11
+  def trace_time("J"), do: 13
+  def trace_time(_), do: 0
+
   def part_b(_lines) do
     -1
   end
