@@ -24,8 +24,7 @@ defmodule AdventOfCode2026.Day09 do
 
     {grid, missing}
     |> Stream.iterate(&fill_grid/1)
-    |> Stream.drop(50)
-    |> Enum.at(0)
+    |> Helpers.stream_until_stable()
     |> elem(0)
   end
 

@@ -21,4 +21,22 @@ defmodule AdventOfCode2026.HelpersTest do
              6 => [0]
            }
   end
+
+  describe "stream_until_stable/1" do
+    test "1..10, 10" do
+      inputs = (1..10 |> Enum.to_list()) ++ [10]
+      assert Helpers.stream_until_stable(inputs) == 10
+    end
+
+    test "a long cycling stream, but it ends eventually" do
+      long_stream =
+        Stream.cycle([:alpha, :beta, :gamma])
+        |> Stream.take(1000)
+
+      the_end = Stream.cycle([:omega])
+      inputs = Stream.concat(long_stream, the_end)
+
+      assert Helpers.stream_until_stable(inputs) == :omega
+    end
+  end
 end

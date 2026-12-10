@@ -29,4 +29,12 @@ defmodule AdventOfCode2026.Helpers do
     |> Task.async_stream(func, options)
     |> Enum.flat_map(fn {:ok, result} -> result end)
   end
+
+  def stream_until_stable(stream) do
+    stream
+    |> Stream.scan({:unique0, :unique1}, fn next, {_previous, current} -> {current, next} end)
+    |> Stream.drop_while(fn {previous, current} -> previous != current end)
+    |> Enum.at(0)
+    |> elem(0)
+  end
 end
