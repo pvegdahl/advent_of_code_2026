@@ -1,4 +1,6 @@
 defmodule AdventOfCode2026.Helpers do
+  alias AdventOfCode2026.Queue
+
   def file_to_lines!(filename) do
     File.stream!(filename, [:utf8])
     |> Enum.map(&String.trim/1)
@@ -36,5 +38,35 @@ defmodule AdventOfCode2026.Helpers do
     |> Stream.drop_while(fn {previous, current} -> previous != current end)
     |> Enum.at(0)
     |> elem(0)
+  end
+
+  def breadth_first_search(start, get_candidates, goal?) do
+    queue = Queue.new() |> Queue.push([start])
+    seen = MapSet.new([start])
+    bfs_recurse(queue, seen, get_candidates, goal?)
+  end
+
+  defp bfs_recurse(queue, seen, get_candidates, goal?) do
+    case Queue.pop(queue) do
+      :empty ->
+        :error
+
+      {popped_queue, [next | _] = path} ->
+        if goal?.(next) do
+          {:ok, Enum.reverse(path)}
+        else
+          new_candidates =
+            next
+            |> get_candidates.()
+            |> Enum.reject(&MapSet.member?(seen, &1))
+
+          new_paths = Enum.map(new_candidates, fn candidate -> [candidate | path] end)
+
+          updated_seen = MapSet.union(seen, MapSet.new(new_candidates))
+          updated_queue = Queue.push_many(popped_queue, new_paths)
+
+          bfs_recurse(updated_queue, updated_seen, get_candidates, goal?)
+        end
+    end
   end
 end

@@ -39,4 +39,28 @@ defmodule AdventOfCode2026.HelpersTest do
       assert Helpers.stream_until_stable(inputs) == :omega
     end
   end
+
+  describe "breadth_first_search" do
+    test "start at goal" do
+      start = 0
+      get_candidates = fn n -> [n + 1, n - 1] end
+      goal? = fn n -> n == 0 end
+      assert Helpers.breadth_first_search(start, get_candidates, goal?) == {:ok, [0]}
+    end
+
+    test "search a number line" do
+      start = 0
+      get_candidates = fn n -> [n + 1, n - 1] end
+      goal? = fn n -> n == 10 end
+      assert Helpers.breadth_first_search(start, get_candidates, goal?) == {:ok, Enum.to_list(0..10)}
+    end
+
+    test "terminate an impossible search" do
+      start = 0
+      points = -9..9
+      get_candidates = fn n -> [n + 1, n - 1] |> Enum.filter(&(&1 in points)) end
+      goal? = fn n -> n == 10 end
+      assert Helpers.breadth_first_search(start, get_candidates, goal?) == :error
+    end
+  end
 end
