@@ -110,8 +110,18 @@ defmodule AdventOfCode2026.Day10Test do
     test("third example grid", %{three: three}, do: assert(Day10.grid_cost(three) == 48))
   end
 
-  @tag :skip
   test "Day10 part B example" do
-    assert Day10.part_b(example_input()) == 42
+    assert Day10.part_b(example_input()) == 21 * 16 * 34
+  end
+
+  describe "grid_cost_b/1" do
+    setup do
+      [one, two, three] = example_input() |> Day10.parse_lines()
+      %{one: one, two: two, three: three}
+    end
+
+    test("first example grid", %{one: one}, do: assert(Day10.grid_cost_b(one) == 21))
+    test("second example grid", %{two: two}, do: assert(Day10.grid_cost_b(two) == 16))
+    test("third example grid", %{three: three}, do: assert(Day10.grid_cost_b(three) == 34))
   end
 end
