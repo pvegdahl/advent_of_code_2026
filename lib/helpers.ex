@@ -35,15 +35,20 @@ defmodule AdventOfCode2026.Helpers do
   def stream_until_stable(stream) do
     stream
     |> Stream.scan({:unique0, :unique1}, fn next, {_previous, current} -> {current, next} end)
+    |> Stream.drop(2)
     |> Stream.drop_while(fn {previous, current} -> previous != current end)
     |> Enum.at(0)
     |> elem(0)
   end
 
   def breadth_first_search(start, get_candidates, goal?) do
-    queue = Queue.new() |> Queue.push([start])
-    seen = MapSet.new([start])
-    bfs_recurse(queue, seen, get_candidates, goal?)
+    if goal?.(start) do
+      {:ok, [start]}
+    else
+      queue = Queue.new() |> Queue.push([start])
+      seen = MapSet.new([start])
+      bfs_recurse(queue, seen, get_candidates, goal?)
+    end
   end
 
   defp bfs_recurse(queue, seen, get_candidates, goal?) do
@@ -52,20 +57,22 @@ defmodule AdventOfCode2026.Helpers do
         :error
 
       {popped_queue, [next | _] = path} ->
-        if goal?.(next) do
-          {:ok, Enum.reverse(path)}
-        else
-          new_candidates =
-            next
-            |> get_candidates.()
-            |> Enum.reject(&MapSet.member?(seen, &1))
+        new_candidates =
+          next
+          |> get_candidates.()
+          |> Enum.reject(&MapSet.member?(seen, &1))
 
-          new_paths = Enum.map(new_candidates, fn candidate -> [candidate | path] end)
+        case Enum.filter(new_candidates, goal?) do
+          [] ->
+            new_paths = Enum.map(new_candidates, fn candidate -> [candidate | path] end)
 
-          updated_seen = MapSet.union(seen, MapSet.new(new_candidates))
-          updated_queue = Queue.push_many(popped_queue, new_paths)
+            updated_seen = MapSet.union(seen, MapSet.new(new_candidates))
+            updated_queue = Queue.push_many(popped_queue, new_paths)
 
-          bfs_recurse(updated_queue, updated_seen, get_candidates, goal?)
+            bfs_recurse(updated_queue, updated_seen, get_candidates, goal?)
+
+          match ->
+            {:ok, Enum.reverse([List.first(match) | path])}
         end
     end
   end
