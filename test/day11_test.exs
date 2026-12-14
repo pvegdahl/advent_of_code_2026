@@ -7,6 +7,15 @@ defmodule AdventOfCode2026.Day11Test do
     assert Day11.part_a(example_input()) == 3545
   end
 
+  test "parse_input/1" do
+    assert Day11.parse_input(example_input() |> Enum.take(4)) == [
+             {:+, 48, :<, 460},
+             {1538, :-},
+             {2109, :-, :>, 1055},
+             {:+, 513}
+           ]
+  end
+
   defp example_input() do
     """
     acc = acc + 48 if acc < 460
