@@ -1,8 +1,10 @@
 defmodule AdventOfCode2026.Day11 do
   alias AdventOfCode2026.Helpers
 
-  def part_a(_lines) do
-    -1
+  def part_a(lines) do
+    lines
+    |> parse_input()
+    |> Enum.reduce(2026, fn instruction, acc -> apply_one(acc, instruction) end)
   end
 
   def parse_input(lines) do
@@ -31,6 +33,28 @@ defmodule AdventOfCode2026.Day11 do
 
   defp parse_comparator(">"), do: :>
   defp parse_comparator("<"), do: :<
+
+  defp apply_one(acc, {:+, add_num}), do: acc + add_num
+  defp apply_one(acc, {sub_num, :-}), do: sub_num - acc
+
+  defp apply_one(acc, {:+, add_num, comparator, comparator_num}) do
+    if compare(acc, comparator, comparator_num) do
+      acc + add_num
+    else
+      acc
+    end
+  end
+
+  defp apply_one(acc, {sub_num, :-, comparator, comparator_num}) do
+    if compare(acc, comparator, comparator_num) do
+      sub_num - acc
+    else
+      acc
+    end
+  end
+
+  defp compare(acc, :<, comparator_num), do: acc < comparator_num
+  defp compare(acc, :>, comparator_num), do: acc > comparator_num
 
   def part_b(_lines) do
     -1
