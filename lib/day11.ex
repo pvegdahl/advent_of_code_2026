@@ -4,7 +4,7 @@ defmodule AdventOfCode2026.Day11 do
   def part_a(lines) do
     lines
     |> parse_input()
-    |> Enum.reduce(2026, fn instruction, acc -> apply_one(acc, instruction) end)
+    |> then(fn instructions -> run_all(2026, instructions) end)
   end
 
   def parse_input(lines) do
@@ -34,10 +34,14 @@ defmodule AdventOfCode2026.Day11 do
   defp parse_comparator(">"), do: :>
   defp parse_comparator("<"), do: :<
 
-  defp apply_one(acc, {:+, add_num}), do: acc + add_num
-  defp apply_one(acc, {sub_num, :-}), do: sub_num - acc
+  def run_all(initial_value, instructions) do
+    Enum.reduce(instructions, initial_value, fn instruction, acc -> apply_one(acc, instruction) end)
+  end
 
-  defp apply_one(acc, {:+, add_num, comparator, comparator_num}) do
+  def apply_one(acc, {:+, add_num}), do: acc + add_num
+  def apply_one(acc, {sub_num, :-}), do: sub_num - acc
+
+  def apply_one(acc, {:+, add_num, comparator, comparator_num}) do
     if compare(acc, comparator, comparator_num) do
       acc + add_num
     else
@@ -45,7 +49,7 @@ defmodule AdventOfCode2026.Day11 do
     end
   end
 
-  defp apply_one(acc, {sub_num, :-, comparator, comparator_num}) do
+  def apply_one(acc, {sub_num, :-, comparator, comparator_num}) do
     if compare(acc, comparator, comparator_num) do
       sub_num - acc
     else
@@ -56,8 +60,54 @@ defmodule AdventOfCode2026.Day11 do
   defp compare(acc, :<, comparator_num), do: acc < comparator_num
   defp compare(acc, :>, comparator_num), do: acc > comparator_num
 
-  def part_b(_lines) do
-    -1
+  def part_b(lines) do
+    lines
+    |> parse_input()
+    |> then(fn instructions -> run_all_backwards(2026, instructions) end)
+    |> Enum.count()
+  end
+
+  def run_all_backwards(initial_value, instructions) do
+    instructions
+    |> Enum.reverse()
+    |> Enum.reduce([initial_value], fn instruction, acc -> run_backwards(acc, instruction) end)
+  end
+
+  defp run_backwards(candidates, instruction) do
+    candidates
+    |> Enum.flat_map(&backwards(&1, instruction))
+    |> MapSet.new()
+  end
+
+  def backwards(acc, {:+, add_num}), do: [acc - add_num]
+  def backwards(acc, {sub_num, :-}), do: [sub_num - acc]
+
+  def backwards(acc, {:+, add_num, comparator, comparator_num}) do
+    pre_add =
+      if compare(acc - add_num, comparator, comparator_num) do
+        acc - add_num
+      end
+
+    post_add =
+      if !compare(acc, comparator, comparator_num) do
+        acc
+      end
+
+    Enum.reject([pre_add, post_add], &is_nil/1)
+  end
+
+  def backwards(acc, {sub_num, :-, comparator, comparator_num}) do
+    pre_sub =
+      if compare(sub_num - acc, comparator, comparator_num) do
+        sub_num - acc
+      end
+
+    post_sub =
+      if !compare(acc, comparator, comparator_num) do
+        acc
+      end
+
+    Enum.reject([pre_sub, post_sub], &is_nil/1)
   end
 
   def a() do

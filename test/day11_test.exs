@@ -39,4 +39,15 @@ defmodule AdventOfCode2026.Day11Test do
   test "Day11 part B example" do
     assert Day11.part_b(example_input()) == 40
   end
+
+  for count <- 1..12 do
+    @count count
+
+    test "backwards and forwards #{@count}" do
+      instructions = Day11.parse_input(example_input()) |> Enum.reverse() |> Enum.take(@count) |> Enum.reverse()
+      in_and_out = Day11.run_all_backwards(2026, instructions) |> Enum.map(&Day11.run_all(&1, instructions))
+
+      assert Enum.all?(in_and_out, &(&1 == 2026))
+    end
+  end
 end
