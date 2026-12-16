@@ -110,6 +110,14 @@ defmodule AdventOfCode2026.Day11 do
     Enum.reject([pre_sub, post_sub], &is_nil/1)
   end
 
+  def apply_to_range({a, b}, {:+, add_num}) do
+    [{add(a, add_num), add(b, add_num)}]
+  end
+
+  defp add(:neg_infinity, _add_num), do: :neg_infinity
+  defp add(:infinity, _add_num), do: :infinity
+  defp add(x, add_num) when is_integer(x), do: x + add_num
+
   def a() do
     Helpers.file_to_lines!("inputs/day11.txt")
     |> part_a()

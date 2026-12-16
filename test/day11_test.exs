@@ -50,4 +50,21 @@ defmodule AdventOfCode2026.Day11Test do
       assert Enum.all?(in_and_out, &(&1 == 2026))
     end
   end
+
+  describe "apply_to_range/2" do
+    for {range, expected} <- [
+          {{:neg_infinity, :infinity}, [{:neg_infinity, :infinity}]},
+          {{7, :infinity}, [{12, :infinity}]},
+          {{:neg_infinity, -3}, [{:neg_infinity, 2}]},
+          {{13, 21}, [{18, 26}]}
+        ] do
+      @range range
+      @expected expected
+
+      test "#{inspect(range)} on a simple add}" do
+        instruction = {:+, 5}
+        assert Day11.apply_to_range(@range, instruction) == @expected
+      end
+    end
+  end
 end
