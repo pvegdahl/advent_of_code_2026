@@ -66,5 +66,20 @@ defmodule AdventOfCode2026.Day11Test do
         assert Day11.apply_to_range(@range, instruction) == @expected
       end
     end
+
+    for {range, expected} <- [
+          {{:neg_infinity, :infinity}, [{:neg_infinity, :infinity}]},
+          {{7, :infinity}, [{:neg_infinity, 5}]},
+          {{:neg_infinity, -3}, [{15, :infinity}]},
+          {{13, 21}, [{-9, -1}]}
+        ] do
+      @range range
+      @expected expected
+
+      test "#{inspect(range)} on a simple subtract}" do
+        instruction = {12, :-}
+        assert Day11.apply_to_range(@range, instruction) == @expected
+      end
+    end
   end
 end

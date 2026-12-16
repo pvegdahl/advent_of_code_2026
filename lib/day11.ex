@@ -114,9 +114,17 @@ defmodule AdventOfCode2026.Day11 do
     [{add(a, add_num), add(b, add_num)}]
   end
 
+  def apply_to_range({a, b}, {sub_num, :-}) do
+    [{sub(sub_num, b), sub(sub_num, a)}]
+  end
+
   defp add(:neg_infinity, _add_num), do: :neg_infinity
   defp add(:infinity, _add_num), do: :infinity
   defp add(x, add_num) when is_integer(x), do: x + add_num
+
+  defp sub(_sub_num, :neg_infinity), do: :infinity
+  defp sub(_sub_num, :infinity), do: :neg_infinity
+  defp sub(sub_num, x) when is_integer(x), do: sub_num - x
 
   def a() do
     Helpers.file_to_lines!("inputs/day11.txt")
