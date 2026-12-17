@@ -81,5 +81,81 @@ defmodule AdventOfCode2026.Day11Test do
         assert Day11.apply_to_range(@range, instruction) == @expected
       end
     end
+
+    for {range, expected} <- [
+          {{:neg_infinity, :infinity}, [{:neg_infinity, 11}, {2, :infinity}]},
+          {{0, :infinity}, [{10, 11}, {2, :infinity}]},
+          {{2, 7}, [{2, 7}]},
+          {{7, :infinity}, [{7, :infinity}]},
+          {{:neg_infinity, -3}, [{:neg_infinity, 7}]},
+          {{13, 21}, [{13, 21}]}
+        ] do
+      @range range
+      @expected expected
+
+      test "#{inspect(range)} on a conditional < add}" do
+        instruction = {:+, 10, :<, 2}
+        assert Day11.apply_to_range(@range, instruction) == @expected
+      end
+    end
+
+    for {range, expected} <- [
+          {{:neg_infinity, :infinity}, [{:neg_infinity, 2}, {:neg_infinity, 7}]},
+          {{0, :infinity}, [{0, 2}, {:neg_infinity, 7}]},
+          {{2, 7}, [{2, 2}, {3, 7}]},
+          {{7, :infinity}, [{:neg_infinity, 3}]},
+          {{:neg_infinity, -3}, [{:neg_infinity, -3}]},
+          {{13, 21}, [{-11, -3}]}
+        ] do
+      @range range
+      @expected expected
+
+      test "#{inspect(range)} on a conditional > subtract}" do
+        instruction = {10, :-, :>, 2}
+        assert Day11.apply_to_range(@range, instruction) == @expected
+      end
+    end
+  end
+
+  describe "split_range/2" do
+    test "no split when the instruction doesn't split" do
+      assert Day11.split_range({:neg_infinity, :infinity}, {:+, 20}) == [{:neg_infinity, :infinity}]
+      assert Day11.split_range({:neg_infinity, :infinity}, {32, :-}) == [{:neg_infinity, :infinity}]
+    end
+
+    for {range, expected} <- [
+          {{:neg_infinity, :infinity}, [{:neg_infinity, 1}, {2, :infinity}]},
+          {{0, :infinity}, [{0, 1}, {2, :infinity}]},
+          {{2, 7}, [{2, 7}]},
+          {{1, 7}, [{1, 1}, {2, 7}]},
+          {{-10, 1}, [{-10, 1}]},
+          {{-10, 2}, [{-10, 1}, {2, 2}]}
+        ] do
+      @range range
+      @expected expected
+
+      test "#{inspect(range)} on a conditional <}" do
+        instruction = {:+, 10, :<, 2}
+        assert Day11.split_range(@range, instruction) == @expected
+      end
+    end
+
+    for {range, expected} <- [
+          {{:neg_infinity, :infinity}, [{:neg_infinity, 2}, {3, :infinity}]},
+          {{0, :infinity}, [{0, 2}, {3, :infinity}]},
+          {{2, 7}, [{2, 2}, {3, 7}]},
+          {{1, 7}, [{1, 2}, {3, 7}]},
+          {{3, 7}, [{3, 7}]},
+          {{-10, 1}, [{-10, 1}]},
+          {{-10, 3}, [{-10, 2}, {3, 3}]}
+        ] do
+      @range range
+      @expected expected
+
+      test "#{inspect(range)} on a conditional >}" do
+        instruction = {10, :-, :>, 2}
+        assert Day11.split_range(@range, instruction) == @expected
+      end
+    end
   end
 end

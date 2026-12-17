@@ -1,5 +1,6 @@
 defmodule AdventOfCode2026.Day11 do
   alias AdventOfCode2026.Helpers
+  alias AdventOfCode2026.InfinityMath
 
   def part_a(lines) do
     lines
@@ -38,12 +39,12 @@ defmodule AdventOfCode2026.Day11 do
     Enum.reduce(instructions, initial_value, fn instruction, acc -> apply_one(acc, instruction) end)
   end
 
-  def apply_one(acc, {:+, add_num}), do: acc + add_num
-  def apply_one(acc, {sub_num, :-}), do: sub_num - acc
+  def apply_one(acc, {:+, add_num}), do: InfinityMath.add(acc, add_num)
+  def apply_one(acc, {sub_num, :-}), do: InfinityMath.subtract(sub_num, acc)
 
   def apply_one(acc, {:+, add_num, comparator, comparator_num}) do
     if compare(acc, comparator, comparator_num) do
-      acc + add_num
+      InfinityMath.add(acc, add_num)
     else
       acc
     end
@@ -51,14 +52,14 @@ defmodule AdventOfCode2026.Day11 do
 
   def apply_one(acc, {sub_num, :-, comparator, comparator_num}) do
     if compare(acc, comparator, comparator_num) do
-      sub_num - acc
+      InfinityMath.subtract(sub_num, acc)
     else
       acc
     end
   end
 
-  defp compare(acc, :<, comparator_num), do: acc < comparator_num
-  defp compare(acc, :>, comparator_num), do: acc > comparator_num
+  defp compare(acc, :<, comparator_num), do: InfinityMath.compare(acc, comparator_num) == :lt
+  defp compare(acc, :>, comparator_num), do: InfinityMath.compare(acc, comparator_num) == :gt
 
   def part_b(lines) do
     lines
@@ -110,21 +111,41 @@ defmodule AdventOfCode2026.Day11 do
     Enum.reject([pre_sub, post_sub], &is_nil/1)
   end
 
-  def apply_to_range({a, b}, {:+, add_num}) do
-    [{add(a, add_num), add(b, add_num)}]
+  def apply_to_range(range, instruction) do
+    range
+    |> split_range(instruction)
+    |> Enum.map(fn {a, b} ->
+      [apply_one(a, instruction), apply_one(b, instruction)]
+      |> Enum.sort(&InfinityMath.sorter/2)
+      |> List.to_tuple()
+    end)
   end
 
-  def apply_to_range({a, b}, {sub_num, :-}) do
-    [{sub(sub_num, b), sub(sub_num, a)}]
+  def split_range(range, {_, _}), do: [range]
+
+  def split_range({a, b} = range, {_, _, comparator, comparator_num}) do
+    a_compare = InfinityMath.compare(a, comparator_num)
+    b_compare = InfinityMath.compare(b, comparator_num)
+
+    case {a_compare, b_compare, comparator} do
+      {:lt, :lt, _} ->
+        [range]
+
+      {:gt, :gt, _} ->
+        [range]
+
+      {_, :gt, :>} ->
+        [{a, comparator_num}, {comparator_num + 1, b}]
+
+      {:lt, _, :<} ->
+        [{a, comparator_num - 1}, {comparator_num, b}]
+
+      _ ->
+        [range]
+        #      {:lt, :eq, :>} -> [range]
+        #      {:eq, :gt, :<} -> [range]
+    end
   end
-
-  defp add(:neg_infinity, _add_num), do: :neg_infinity
-  defp add(:infinity, _add_num), do: :infinity
-  defp add(x, add_num) when is_integer(x), do: x + add_num
-
-  defp sub(_sub_num, :neg_infinity), do: :infinity
-  defp sub(_sub_num, :infinity), do: :neg_infinity
-  defp sub(sub_num, x) when is_integer(x), do: sub_num - x
 
   def a() do
     Helpers.file_to_lines!("inputs/day11.txt")
