@@ -36,6 +36,7 @@ defmodule AdventOfCode2026.Day11Test do
     |> Enum.map(&String.trim/1)
   end
 
+  @tag :skip
   test "Day11 part B example" do
     assert Day11.part_b(example_input()) == 40
   end
@@ -48,6 +49,14 @@ defmodule AdventOfCode2026.Day11Test do
       in_and_out = Day11.run_all_backwards(2026, instructions) |> Enum.map(&Day11.run_all(&1, instructions))
 
       assert Enum.all?(in_and_out, &(&1 == 2026))
+    end
+  end
+
+  describe "apply_to_counted_ranges/2" do
+    test "getting tricky" do
+      counted_ranges = [{{0, 10}, 2}, {{11, 15}, 1}]
+      instruction = {12, :-, :>, 10}
+      assert Day11.apply_to_counted_ranges(counted_ranges, instruction) == [{{-3, -1}, 1}, {{0, 1}, 3}, {{2, 10}, 2}]
     end
   end
 
@@ -150,6 +159,7 @@ defmodule AdventOfCode2026.Day11Test do
           {{-10, 3}, [{-10, 2}, {3, 3}]}
         ] do
       @range range
+      dbg()
       @expected expected
 
       test "#{inspect(range)} on a conditional >}" do

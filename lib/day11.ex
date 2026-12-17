@@ -64,8 +64,13 @@ defmodule AdventOfCode2026.Day11 do
   def part_b(lines) do
     lines
     |> parse_input()
-    |> then(fn instructions -> run_all_backwards(2026, instructions) end)
-    |> Enum.count()
+    |> Enum.reduce([{{:neg_infinity, :infinity}, 1}], fn instruction, acc ->
+      apply_to_counted_ranges(acc, instruction)
+    end)
+    |> Enum.find(fn {{a, b}, _count} ->
+      InfinityMath.compare(a, 2026) != :gt and InfinityMath.compare(b, 2026) != :lt
+    end)
+    |> elem(1)
   end
 
   def run_all_backwards(initial_value, instructions) do
@@ -111,6 +116,13 @@ defmodule AdventOfCode2026.Day11 do
     Enum.reject([pre_sub, post_sub], &is_nil/1)
   end
 
+  def apply_to_counted_ranges(ranges, instruction) do
+    ranges
+    |> Enum.flat_map(fn {range, count} -> range |> apply_to_range(instruction) |> Enum.map(&{&1, count}) end)
+    |> Enum.sort(&sort_counted_ranges/2)
+    |> merge_counted_ranges()
+  end
+
   def apply_to_range(range, instruction) do
     range
     |> split_range(instruction)
@@ -128,22 +140,58 @@ defmodule AdventOfCode2026.Day11 do
     b_compare = InfinityMath.compare(b, comparator_num)
 
     case {a_compare, b_compare, comparator} do
-      {:lt, :lt, _} ->
-        [range]
+      {:lt, :lt, _} -> [range]
+      {:gt, :gt, _} -> [range]
+      {_, :gt, :>} -> [{a, comparator_num}, {comparator_num + 1, b}]
+      {:lt, _, :<} -> [{a, comparator_num - 1}, {comparator_num, b}]
+      _ -> [range]
+    end
+  end
 
-      {:gt, :gt, _} ->
-        [range]
+  defp sort_counted_ranges({{a0, b0}, count0}, {{a1, b1}, count1}) do
+    cond do
+      a0 < a1 -> true
+      a0 == a1 && b0 < b1 -> true
+      a0 == a1 && b0 == b1 -> count0 <= count1
+      true -> false
+    end
+  end
 
-      {_, :gt, :>} ->
-        [{a, comparator_num}, {comparator_num + 1, b}]
+  def merge_counted_ranges([counted_range]), do: [counted_range]
 
-      {:lt, _, :<} ->
-        [{a, comparator_num - 1}, {comparator_num, b}]
+  def merge_counted_ranges([{{_a0, b0}, _count0} = cr0, {{a1, _b1}, _count1} = cr1 | rest]) do
+    dbg()
 
-      _ ->
-        [range]
-        #      {:lt, :eq, :>} -> [range]
-        #      {:eq, :gt, :<} -> [range]
+    case InfinityMath.compare(b0, a1) do
+      :lt -> [cr0 | merge_counted_ranges([cr1 | rest])]
+      _ -> merge_counted_ranges(merge_two_ranges(cr0, cr1) ++ rest)
+    end
+    |> IO.inspect()
+  end
+
+  defp merge_two_ranges({range, count0}, {range, count1}), do: [{range, count0 + count1}]
+
+  defp merge_two_ranges({{a, b0}, count0}, {{a, b1}, count1}),
+    do: [{{a, b0}, count0 + count1}, {{InfinityMath.add(b0, 1), b1}, count1}]
+
+  defp merge_two_ranges({{a0, b}, count0}, {{a1, b}, count1}),
+    do: [{{a0, InfinityMath.subtract(a1, 1)}, count0}, {{a1, b}, count0 + count1}]
+
+  defp merge_two_ranges({{a0, b0}, count0}, {{a1, b1}, count1}) do
+    # Case 0: b0 < b1
+    # Case 1 b1 < b0 (1 inside of 0)
+    if b0 < b1 do
+      [
+        {{a0, InfinityMath.subtract(a1, 1)}, count0},
+        {{a1, b0}, count0 + count1},
+        {{InfinityMath.add(b0, 1), b1}, count1}
+      ]
+    else
+      [
+        {{a0, InfinityMath.subtract(a1, 1)}, count0},
+        {{a1, b1}, count0 + count1},
+        {{InfinityMath.add(b1, 1), b0}, count0}
+      ]
     end
   end
 
