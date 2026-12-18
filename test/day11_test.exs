@@ -36,7 +36,6 @@ defmodule AdventOfCode2026.Day11Test do
     |> Enum.map(&String.trim/1)
   end
 
-  @tag :skip
   test "Day11 part B example" do
     assert Day11.part_b(example_input()) == 40
   end
@@ -148,13 +147,67 @@ defmodule AdventOfCode2026.Day11Test do
           {{-10, 3}, [{-10, 2}, {3, 3}]}
         ] do
       @range range
-      dbg()
       @expected expected
 
       test "#{inspect(range)} on a conditional >}" do
         instruction = {10, :-, :>, 2}
         assert Day11.split_range(@range, instruction) == @expected
       end
+    end
+  end
+
+  test "merge_counted_ranges/1" do
+    range0 = {{1, 10}, 1}
+    range1 = {{3, 5}, 2}
+    range2 = {{4, 7}, 3}
+    range3 = {{9, 12}, 4}
+
+    assert Day11.merge_counted_ranges([range0, range1, range2, range3]) == [
+             {{1, 2}, 1},
+             {{3, 3}, 3},
+             {{4, 5}, 6},
+             {{6, 7}, 4},
+             {{8, 8}, 1},
+             {{9, 10}, 5},
+             {{11, 12}, 4}
+           ]
+  end
+
+  describe "merge_two_ranges/1" do
+    test "disjoint ranges" do
+      range0 = {{1, 5}, 2}
+      range1 = {{7, 10}, 1}
+      assert Day11.merge_two_ranges(range0, range1) == [range0, range1]
+    end
+
+    test "same range" do
+      range0 = {{86, 99}, 2}
+      range1 = {{86, 99}, 7}
+      assert Day11.merge_two_ranges(range0, range1) == [{{86, 99}, 9}]
+    end
+
+    test "shared start" do
+      range0 = {{1, 5}, 2}
+      range1 = {{1, 10}, 1}
+      assert Day11.merge_two_ranges(range0, range1) == [{{1, 5}, 3}, {{6, 10}, 1}]
+    end
+
+    test "shared end" do
+      range0 = {{1, 10}, 2}
+      range1 = {{7, 10}, 1}
+      assert Day11.merge_two_ranges(range0, range1) == [{{1, 6}, 2}, {{7, 10}, 3}]
+    end
+
+    test "in the middle" do
+      range0 = {{1, 10}, 2}
+      range1 = {{3, 7}, 3}
+      assert Day11.merge_two_ranges(range0, range1) == [{{1, 2}, 2}, {{3, 7}, 5}, {{8, 10}, 2}]
+    end
+
+    test "overlap in the middle" do
+      range0 = {{1, 7}, 35}
+      range1 = {{3, 10}, 12}
+      assert Day11.merge_two_ranges(range0, range1) == [{{1, 2}, 35}, {{3, 7}, 47}, {{8, 10}, 12}]
     end
   end
 end

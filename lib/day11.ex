@@ -105,11 +105,10 @@ defmodule AdventOfCode2026.Day11 do
     end
   end
 
-  defp sort_counted_ranges({{a0, b0}, count0}, {{a1, b1}, count1}) do
+  defp sort_counted_ranges({{a0, b0}, _count0}, {{a1, b1}, _count1}) do
     cond do
-      a0 < a1 -> true
-      a0 == a1 && b0 < b1 -> true
-      a0 == a1 && b0 == b1 -> count0 <= count1
+      InfinityMath.compare(a0, a1) == :lt -> true
+      InfinityMath.compare(a0, a1) == :eq && InfinityMath.compare(b0, b1) != :gt -> true
       true -> false
     end
   end
@@ -117,38 +116,38 @@ defmodule AdventOfCode2026.Day11 do
   def merge_counted_ranges([counted_range]), do: [counted_range]
 
   def merge_counted_ranges([{{_a0, b0}, _count0} = cr0, {{a1, _b1}, _count1} = cr1 | rest]) do
-    dbg()
-
     case InfinityMath.compare(b0, a1) do
       :lt -> [cr0 | merge_counted_ranges([cr1 | rest])]
-      _ -> merge_counted_ranges(merge_two_ranges(cr0, cr1) ++ rest)
+      _ -> merge_counted_ranges(Enum.sort(merge_two_ranges(cr0, cr1) ++ rest, &sort_counted_ranges/2))
     end
-    |> IO.inspect()
   end
 
-  defp merge_two_ranges({range, count0}, {range, count1}), do: [{range, count0 + count1}]
+  def merge_two_ranges({range, count0}, {range, count1}), do: [{range, count0 + count1}]
 
-  defp merge_two_ranges({{a, b0}, count0}, {{a, b1}, count1}),
+  def merge_two_ranges({{a, b0}, count0}, {{a, b1}, count1}),
     do: [{{a, b0}, count0 + count1}, {{InfinityMath.add(b0, 1), b1}, count1}]
 
-  defp merge_two_ranges({{a0, b}, count0}, {{a1, b}, count1}),
+  def merge_two_ranges({{a0, b}, count0}, {{a1, b}, count1}),
     do: [{{a0, InfinityMath.subtract(a1, 1)}, count0}, {{a1, b}, count0 + count1}]
 
-  defp merge_two_ranges({{a0, b0}, count0}, {{a1, b1}, count1}) do
-    # Case 0: b0 < b1
-    # Case 1 b1 < b0 (1 inside of 0)
-    if b0 < b1 do
-      [
-        {{a0, InfinityMath.subtract(a1, 1)}, count0},
-        {{a1, b0}, count0 + count1},
-        {{InfinityMath.add(b0, 1), b1}, count1}
-      ]
-    else
-      [
-        {{a0, InfinityMath.subtract(a1, 1)}, count0},
-        {{a1, b1}, count0 + count1},
-        {{InfinityMath.add(b1, 1), b0}, count0}
-      ]
+  def merge_two_ranges({{a0, b0}, count0} = cr0, {{a1, b1}, count1} = cr1) do
+    cond do
+      b0 < a1 ->
+        [cr0, cr1]
+
+      b0 < b1 ->
+        [
+          {{a0, InfinityMath.subtract(a1, 1)}, count0},
+          {{a1, b0}, count0 + count1},
+          {{InfinityMath.add(b0, 1), b1}, count1}
+        ]
+
+      true ->
+        [
+          {{a0, InfinityMath.subtract(a1, 1)}, count0},
+          {{a1, b1}, count0 + count1},
+          {{InfinityMath.add(b1, 1), b0}, count0}
+        ]
     end
   end
 
