@@ -73,49 +73,6 @@ defmodule AdventOfCode2026.Day11 do
     |> elem(1)
   end
 
-  def run_all_backwards(initial_value, instructions) do
-    instructions
-    |> Enum.reverse()
-    |> Enum.reduce([initial_value], fn instruction, acc -> run_backwards(acc, instruction) end)
-  end
-
-  defp run_backwards(candidates, instruction) do
-    candidates
-    |> Enum.flat_map(&backwards(&1, instruction))
-    |> MapSet.new()
-  end
-
-  def backwards(acc, {:+, add_num}), do: [acc - add_num]
-  def backwards(acc, {sub_num, :-}), do: [sub_num - acc]
-
-  def backwards(acc, {:+, add_num, comparator, comparator_num}) do
-    pre_add =
-      if compare(acc - add_num, comparator, comparator_num) do
-        acc - add_num
-      end
-
-    post_add =
-      if !compare(acc, comparator, comparator_num) do
-        acc
-      end
-
-    Enum.reject([pre_add, post_add], &is_nil/1)
-  end
-
-  def backwards(acc, {sub_num, :-, comparator, comparator_num}) do
-    pre_sub =
-      if compare(sub_num - acc, comparator, comparator_num) do
-        sub_num - acc
-      end
-
-    post_sub =
-      if !compare(acc, comparator, comparator_num) do
-        acc
-      end
-
-    Enum.reject([pre_sub, post_sub], &is_nil/1)
-  end
-
   def apply_to_counted_ranges(ranges, instruction) do
     ranges
     |> Enum.flat_map(fn {range, count} -> range |> apply_to_range(instruction) |> Enum.map(&{&1, count}) end)
